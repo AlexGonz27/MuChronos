@@ -6,6 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>MuChronosLauncher</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\bg.jpg" />
+    <EmbeddedResource Include="Assets\crest.png" />
+    <EmbeddedResource Include="Assets\app.ico" />
+  </ItemGroup>
 </Project>

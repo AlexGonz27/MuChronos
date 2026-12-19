@@ -45,6 +45,7 @@ while(TRUE)
     # their imports must never be shadowed by a same-named vcpkg DLL.
     POST_EXCLUDE_REGEXES "^[A-Za-z]:[/\\\\][Ww][Ii][Nn][Dd][Oo][Ww][Ss][/\\\\]"
     RESOLVED_DEPENDENCIES_VAR resolved
+    UNRESOLVED_DEPENDENCIES_VAR _unresolved
   )
   set(refreshed FALSE)
   foreach(dependency IN LISTS resolved)

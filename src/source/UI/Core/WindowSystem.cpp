@@ -89,6 +89,7 @@ CSystem::CSystem()
     m_pNewHelpWindow = nullptr;
     m_pNewChatCommandWindow = nullptr;
     m_pNewSessionStatsWindow = nullptr;
+    m_pNewEventTimerWindow = nullptr;
     m_pNewItemExplanationWindow = nullptr;
     m_pNewSetItemExplanation = nullptr;
     m_pNewQuickCommandWindow = nullptr;
@@ -379,6 +380,12 @@ bool CSystem::LoadMainSceneInterface()
         return false;
     }
 
+    m_pNewEventTimerWindow = new CEventTimerWindow;
+    if (m_pNewEventTimerWindow->Create(m_pNewUIMng) == false)
+    {
+        return false;
+    }
+
     m_pNewHelpWindow = new CHelpWindow;
     if (m_pNewHelpWindow->Create(m_pNewUIMng) == false)
     {
@@ -647,6 +654,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewHelpWindow);
     SAFE_DELETE(m_pNewChatCommandWindow);
     SAFE_DELETE(m_pNewSessionStatsWindow);
+    SAFE_DELETE(m_pNewEventTimerWindow);
     SAFE_DELETE(m_pNewItemExplanationWindow);
     SAFE_DELETE(m_pNewSetItemExplanation);
     SAFE_DELETE(m_pNewQuickCommandWindow);
@@ -922,6 +930,10 @@ void CSystem::Show(DWORD dwKey)
     {
         HideAllGroupA();
         m_pNewChatCommandWindow->OpenningProcess();
+    }
+    else if (dwKey == INTERFACE_EVENT_TIMER && m_pNewEventTimerWindow)
+    {
+        m_pNewEventTimerWindow->OnOpen();
     }
     else if (dwKey == INTERFACE_GUILDINFO)
     {

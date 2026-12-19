@@ -283,6 +283,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         return false;
     }
+    else if (Engine::Characters::WasdLetterHotkeyAllowedNow() && mu::ui::window::IsPress('H') == true)
+    {
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_EVENT_TIMER);
+        PlayBuffer(SOUND_CLICK01);
+
+        return false;
+    }
     else if (mu::ui::window::IsPress('M') == true)
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MOVEMAP);

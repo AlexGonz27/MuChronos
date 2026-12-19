@@ -97,6 +97,7 @@ enum INTERFACE_LIST
     INTERFACE_SYSTEMLOGWINDOW,
     INTERFACE_COMMAND_LIST,
     INTERFACE_SESSION_STATS,
+    INTERFACE_EVENT_TIMER,
     // CCreditWin is the pilot for migrating CUIMng's CWin-derived windows onto CManager's
     // registry. Inserted just before INTERFACE_END so every other entry's numeric value is
     // unaffected.

@@ -2,7 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
 
-namespace mu::ui::window { void RenderSessionStatsPostRmlUi(); }
+namespace mu::ui::window { void RenderSessionStatsPostRmlUi(); void RenderEventTimerPostRmlUi(); }
 #include "Core/Utilities/Random.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
@@ -2472,6 +2472,7 @@ bool StartClient(char* szCmdLine)
             {
                 BeginBitmap();
                 mu::ui::window::RenderSessionStatsPostRmlUi();
+                mu::ui::window::RenderEventTimerPostRmlUi();
                 EndBitmap();
             }
 

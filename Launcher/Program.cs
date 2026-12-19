@@ -31,7 +31,7 @@ internal sealed class LauncherManifest
     public bool Online { get; set; }
 
     [JsonPropertyName("connectHost")]
-    public string ConnectHost { get; set; } = "207.231.107.185";
+    public string ConnectHost { get; set; } = "play.muchronos.online";
 
     [JsonPropertyName("connectPort")]
     public int ConnectPort { get; set; } = 44406;
@@ -193,7 +193,7 @@ internal sealed class GoldProgressBar : Control
 
 internal sealed class LauncherForm : Form
 {
-    private const string BaseUrl = "http://207.231.107.185";
+    private const string BaseUrl = "https://muchronos.online";
     private const int WmNclButtonDown = 0xA1;
     private const int HtCaption = 0x2;
 
@@ -212,7 +212,7 @@ internal sealed class LauncherForm : Form
     private readonly GoldButton _verifyButton;
     private readonly GoldButton _settingsButton;
 
-    private string _connectHost = "207.231.107.185";
+    private string _connectHost = "play.muchronos.online";
     private int _connectPort = 44406;
     private bool _serverOnline;
     private bool _statusChecked;

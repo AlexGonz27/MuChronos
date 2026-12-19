@@ -78,11 +78,11 @@ std::string HttpGetEventsJson()
     }
 
     WinHttpSetTimeouts(hSession, 2500, 2500, 2500, 3500);
-    HINTERNET hConnect = WinHttpConnect(hSession, L"207.231.107.185", 80, 0);
+    HINTERNET hConnect = WinHttpConnect(hSession, L"muchronos.online", INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (hConnect)
     {
         HINTERNET hRequest = WinHttpOpenRequest(hConnect, L"GET", L"/api/events", nullptr, WINHTTP_NO_REFERER,
-                                                WINHTTP_DEFAULT_ACCEPT_TYPES, 0);
+                                                WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
         if (hRequest)
         {
             if (WinHttpSendRequest(hRequest, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&

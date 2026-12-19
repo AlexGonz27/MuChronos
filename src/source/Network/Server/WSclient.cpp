@@ -2,6 +2,7 @@
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
+#include "GameLogic/Metrics/SessionStatsTracker.h"
 #include "App/Control/ControlTaps.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
@@ -3646,6 +3647,10 @@ void ReceiveAttackDamage(CHARACTER* c, OBJECT* o, const bool success, const int 
         }
     }
     c->Hit = damage;
+    if (key != HeroKey)
+    {
+        GameLogic::Metrics::SessionStatsTracker::RecordDamage(damage, damageType, bDoubleEnable, bComboEnable);
+    }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x15 [ReceiveAttackDamage(%d %d)]", AttackPlayer, damage);
 }
@@ -5996,6 +6001,14 @@ BOOL ReceiveDieExp(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 
     App::Control::Events::RecordDeathOf(Key, HeroKey);
     App::Control::Events::RecordExperienceGain(Exp, Damage);
+    if (Damage > 0)
+    {
+        GameLogic::Metrics::SessionStatsTracker::RecordDamage(Damage, 0, false, false);
+    }
+    if (Exp > 0)
+    {
+        GameLogic::Metrics::SessionStatsTracker::RecordExperience(Exp);
+    }
 
     if (gCharacterManager.IsMasterExperienceActive(CharacterAttribute->Class, CharacterAttribute->Level) == true)
     {
@@ -6069,6 +6082,10 @@ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     if (damageOfLastHit > 0)
     {
         CreatePoint(o->Position, damageOfLastHit, Light);
+        if (Hero->Key == killerId)
+        {
+            GameLogic::Metrics::SessionStatsTracker::RecordDamage(damageOfLastHit, 0, false, false);
+        }
     }
 
     killedObject->Dead = 1;
@@ -6095,6 +6112,8 @@ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     {
         return TRUE;
     }
+
+    GameLogic::Metrics::SessionStatsTracker::RecordExperience(addedExperience);
 
     if (experienceType == eExperienceType_Master)
     {
@@ -6413,6 +6432,7 @@ void ReceiveGetItem(std::span<const BYTE> ReceiveBuffer)
 
             if (getGold > 0)
             {
+                GameLogic::Metrics::SessionStatsTracker::RecordZen(static_cast<std::uint64_t>(getGold));
                 mu_swprintf(szMessage, L"%d %ls %ls", getGold, I18N::Game::Zen, I18N::Game::Obtained);
                 UI::Chat::PostSystem(szMessage, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 // Zen picked up sounds like a picked-up item; the original

@@ -48,6 +48,7 @@
 #include "UI/Inventory/SetItemExplanation.h"
 #include "UI/HUD/QuickCommandWindow.h"
 #include "UI/HUD/MoveCommandWindow.h"
+#include "UI/HUD/SessionStatsWindow.h"
 #include "UI/Combat/DuelWindow.h"
 #include "UI/Combat/SiegeWarfare.h"
 #include "UI/Character/NameWindow.h"
@@ -193,6 +194,7 @@ namespace mu::ui::window
         COptionWindow* m_pNewOptionWindow;
         CHelpWindow* m_pNewHelpWindow;
         CChatCommandWindow* m_pNewChatCommandWindow;
+        CSessionStatsWindow* m_pNewSessionStatsWindow;
         CItemExplanationWindow* m_pNewItemExplanationWindow;
         CSetItemExplanation* m_pNewSetItemExplanation;
         CQuickCommandWindow* m_pNewQuickCommandWindow;

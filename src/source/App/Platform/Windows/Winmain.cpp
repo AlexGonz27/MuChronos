@@ -1,6 +1,8 @@
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+
+namespace mu::ui::window { void RenderSessionStatsPostRmlUi(); }
 #include "Core/Utilities/Random.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
@@ -2465,6 +2467,13 @@ bool StartClient(char* szCmdLine)
             // special-cases -- correctly hides them.
             if (g_pNewUISystem)
                 g_pNewUISystem->SyncMainSceneHudVisibility();
+
+            if (SceneFlag == MAIN_SCENE)
+            {
+                BeginBitmap();
+                mu::ui::window::RenderSessionStatsPostRmlUi();
+                EndBitmap();
+            }
 
             if (SceneFlag == LOG_IN_SCENE || SceneFlag == CHARACTER_SCENE || SceneFlag == MAIN_SCENE)
             {

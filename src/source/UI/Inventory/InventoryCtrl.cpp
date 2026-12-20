@@ -1035,11 +1035,26 @@ void mu::ui::window::CInventoryCtrl::UpdateProcess()
 
 namespace
 {
+bool IsStackableJewelType(int type)
+{
+    return type == ITEM_JEWEL_OF_BLESS
+        || type == ITEM_JEWEL_OF_SOUL
+        || type == ITEM_JEWEL_OF_CHAOS
+        || type == ITEM_JEWEL_OF_LIFE
+        || type == ITEM_JEWEL_OF_CREATION
+        || type == ITEM_JEWEL_OF_GUARDIAN
+        || type == ITEM_GEMSTONE
+        || type == ITEM_JEWEL_OF_HARMONY
+        || type == ITEM_LOWER_REFINE_STONE
+        || type == ITEM_HIGHER_REFINE_STONE;
+}
+
 // The stack count the original drew on an item (RenderNumberOfItem()), or 0 for none.
 int StackCount(const ITEM* pItem)
 {
     const int type = pItem->Type;
     const bool stack = (type >= ITEM_POTION && type <= ITEM_ANTIDOTE)
+        || IsStackableJewelType(type)
         || (type >= ITEM_JACK_OLANTERN_BLESSINGS && type <= ITEM_JACK_OLANTERN_DRINK)
         || (type >= ITEM_SMALL_SHIELD_POTION && type <= ITEM_LARGE_COMPLEX_POTION)
         || GameLogic::Items::IsElitePotionType(type) || type == ITEM_MEDIUM_ELITE_HEALING_POTION
@@ -1658,14 +1673,19 @@ bool mu::ui::window::CInventoryCtrl::AreItemsStackable(ITEM* pSourceItem, ITEM* 
 
     if ((iSrcType >= ITEM_POTION && iSrcType <= ITEM_ANTIDOTE && iSrcType != ITEM_SIEGE_POTION) &&
         (iTarType >= ITEM_POTION && iTarType <= ITEM_ANTIDOTE && iTarType != ITEM_SIEGE_POTION) &&
-        (iSrcDurability < 3 && iTarDurability < 3))
+        (iSrcDurability < 50 && iTarDurability < 50))
+    {
+        return true;
+    }
+
+    if (IsStackableJewelType(iSrcType) && (iSrcDurability < 30 && iTarDurability < 30))
     {
         return true;
     }
 
     if (GameLogic::Items::IsComplexPotionType(iSrcType) &&
         GameLogic::Items::IsComplexPotionType(iTarType) &&
-        (iSrcDurability < 3 && iTarDurability < 3))
+        (iSrcDurability < 50 && iTarDurability < 50))
     {
         return true;
     }

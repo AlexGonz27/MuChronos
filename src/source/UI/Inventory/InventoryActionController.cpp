@@ -326,6 +326,40 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
 
 bool CInventoryActionController::HandleInventoryRightClickActions(CInventoryCtrl* targetControl) const
 {
+    if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+    {
+        ITEM* pSplitItem = targetControl->FindItemAtPointer();
+        const int splitIndex = targetControl->GetIndexByItem(pSplitItem);
+        if (pSplitItem != nullptr && splitIndex >= 12 && pSplitItem->Durability > 1)
+        {
+            const int type = pSplitItem->Type;
+            const bool isSplittable =
+                (type >= ITEM_POTION && type <= ITEM_ANTIDOTE && type != ITEM_SIEGE_POTION)
+                || GameLogic::Items::IsComplexPotionType(type)
+                || type == ITEM_JEWEL_OF_BLESS
+                || type == ITEM_JEWEL_OF_SOUL
+                || type == ITEM_JEWEL_OF_CHAOS
+                || type == ITEM_JEWEL_OF_LIFE
+                || type == ITEM_JEWEL_OF_CREATION
+                || type == ITEM_JEWEL_OF_GUARDIAN
+                || type == ITEM_GEMSTONE
+                || type == ITEM_JEWEL_OF_HARMONY
+                || type == ITEM_LOWER_REFINE_STONE
+                || type == ITEM_HIGHER_REFINE_STONE;
+
+            if (isSplittable && IsCanUseItem() && EnableUse <= 0)
+            {
+                EnableUse = 4;
+                const bool ctrlDown = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
+                SocketClient->ToGameServer()->SendConsumeItemRequest(
+                    static_cast<BYTE>(splitIndex),
+                    static_cast<BYTE>(splitIndex),
+                    ctrlDown ? FruitUsage::RemovePoints : FruitUsage::AddPoints);
+                return true;
+            }
+        }
+    }
+
     if (g_pNewUISystem->IsVisible(INTERFACE_INVENTORY_EXT))
     {
         return TryTransferBetweenInventorySections(targetControl);

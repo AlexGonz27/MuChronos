@@ -151,8 +151,7 @@ void TriggerFetchAsync(bool force)
                         EventItem item;
                         item.name = Utf8ToWide(ev.value("name", ""));
                         const std::string maps = ev.value("maps", "");
-                        const std::string reward = ev.value("reward", "");
-                        item.detail = Utf8ToWide(maps + "  -  " + reward);
+                        item.detail = Utf8ToWide(maps);
                         item.enabled = true;
                         item.isActiveNow = ev.value("isActiveNow", false);
                         item.remainingSec = ev.value("remainingSeconds", 0);

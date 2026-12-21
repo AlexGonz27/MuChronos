@@ -167,6 +167,7 @@ int   TargetNpc = -1;
 int   TargetType;
 int TargetX;
 int TargetY;
+bool g_PartyFollowActive = false;
 float TargetAngle;
 OBJECT* TradeNpc = NULL;
 
@@ -3459,6 +3460,11 @@ void MoveHero()
                         if (((c->PositionX) != TargetX || (c->PositionY) != TargetY || !c->Movement) &&
                             PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
                         {
+                            if (g_PartyFollowActive)
+                            {
+                                g_PartyFollowActive = false;
+                                g_pSystemLogBox->AddText(L"Party: Seguimiento al lider cancelado.", mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                            }
                             c->MovementType = MOVEMENT_MOVE;
                             SendMove(c, o);
                             OBJECT* pHeroObj = &Hero->Object;

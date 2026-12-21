@@ -25,6 +25,7 @@
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Social/PartyManager.h"
+#include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "GameLogic/Pets/w_PetProcess.h"
 #include "Core/Utilities/Log/muConsoleDebug.h"
@@ -264,6 +265,70 @@ static void UpdateUIAndInput()
     // picking found them this frame; find them again so the HP bars over their heads and the
     // nearby-member buff values see them.
     g_pPartyManager->SearchPartyMember();
+
+    // Party Leader Ctrl+S toggle for Follow Leader
+    {
+        static bool prevCtrlS = false;
+        const bool chatOpen = g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX);
+        const bool ctrlS = !chatOpen
+            && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
+            && (GetAsyncKeyState('S') & 0x8000) != 0;
+        if (ctrlS && !prevCtrlS && Hero != nullptr)
+        {
+            if (PartyNumber > 1 && wcscmp(Party[0].Name, Hero->ID) == 0 && SocketClient && SocketClient->ToGameServer())
+            {
+                SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), u"/pfollow");
+            }
+            else if (PartyNumber <= 1)
+            {
+                g_pSystemLogBox->AddText(L"Necesitas estar en una party con miembros para usar Ctrl + S.", mu::ui::window::TYPE_ERROR_MESSAGE);
+            }
+            else
+            {
+                g_pSystemLogBox->AddText(L"Solo el lider de la party puede usar Ctrl + S.", mu::ui::window::TYPE_ERROR_MESSAGE);
+            }
+        }
+        prevCtrlS = ctrlS;
+    }
+
+    // Party Follow auto-walk tick for non-leader members
+    if (g_PartyFollowActive && Hero != nullptr)
+    {
+        if (PartyNumber <= 1)
+        {
+            g_PartyFollowActive = false;
+        }
+        else if (wcscmp(Party[0].Name, Hero->ID) != 0)
+        {
+            static ULONGLONG lastFollowTick = 0;
+            const ULONGLONG now = GetTickCount64();
+            if (now - lastFollowTick >= 300)
+            {
+                lastFollowTick = now;
+                if (Party[0].Map == gMapManager.WorldActive && !GameLogic::Automation::IsWalkInProgress())
+                {
+                    int targetX = static_cast<int>(Party[0].x);
+                    int targetY = static_cast<int>(Party[0].y);
+                    if (Party[0].index >= 0 && Party[0].index < MAX_CHARACTERS_CLIENT)
+                    {
+                        const CHARACTER& leader = CharactersClient[Party[0].index];
+                        if (leader.Object.Live != 0)
+                        {
+                            targetX = static_cast<int>(leader.Object.Position[0] / TERRAIN_SCALE);
+                            targetY = static_cast<int>(leader.Object.Position[1] / TERRAIN_SCALE);
+                        }
+                    }
+
+                    const int dx = abs(static_cast<int>(Hero->PositionX) - targetX);
+                    const int dy = abs(static_cast<int>(Hero->PositionY) - targetY);
+                    if ((dx > 2 || dy > 2) && targetX > 0 && targetY > 0)
+                    {
+                        GameLogic::Automation::WalkTo(targetX, targetY);
+                    }
+                }
+            }
+        }
+    }
 
     if (MouseLButton == true &&
         false == g_pNewUISystem->CheckMouseUse() &&

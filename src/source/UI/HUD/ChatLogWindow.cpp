@@ -1162,6 +1162,18 @@ void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSA
         return;
     }
 
+    type_string displayText = strText;
+    if (strText == L"[PartyFollow] ON")
+    {
+        g_PartyFollowActive = true;
+        displayText = L"Party: Siguiendo al lider (haz clic para cancelar).";
+    }
+    else if (strText == L"[PartyFollow] OFF")
+    {
+        g_PartyFollowActive = false;
+        displayText = L"Party: Seguimiento al lider desactivado.";
+    }
+
     type_vector_msgs* pvecMsgs = &m_vecAllMsgs;
     if (pvecMsgs == nullptr)
     {
@@ -1170,7 +1182,7 @@ void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSA
     }
 
     auto pMsgText = new CMessageText;
-    if (!pMsgText->Create(L"", strText, MsgType))
+    if (!pMsgText->Create(L"", displayText, MsgType))
     {
         delete pMsgText;
         return;

@@ -95,6 +95,7 @@ bool MacroCooldownFraction(float& fraction);
 void RenderPartyHP();
 
 void SendMove(CHARACTER* c, OBJECT* o);
+extern bool g_PartyFollowActive;
 void SetCharacterPos(CHARACTER* c, BYTE posX, BYTE posY, vec3_t position);
 
 bool CheckAttack();

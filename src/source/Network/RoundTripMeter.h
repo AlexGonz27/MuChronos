@@ -30,6 +30,9 @@ public:
 
     // Shows the ping for ShowTime from now and asks right away; a new measurement, not the last one's value.
     void Show(Clock::time_point now);
+    // Keeps measuring continuously every RequestInterval while enabled (Options -> Show Ping).
+    void SetContinuous(bool enabled, Clock::time_point now);
+    bool IsContinuous() const { return m_continuous; }
     // The token of the request to send now, if one is due; the caller sends it.
     std::optional<uint32_t> NextRequest(Clock::time_point now);
     // An answer of the server; tokens it didn't ask for, or asked for too long ago, are ignored.
@@ -46,6 +49,7 @@ private:
     Clock::time_point m_shownSince{};
     Clock::time_point m_shownUntil{};
     Clock::time_point m_nextRequest{};
+    bool m_continuous = false;
     uint32_t m_nextToken = 1;
     // The requests still waiting, oldest overwritten: a few seconds' worth at RequestInterval.
     std::array<Request, 8> m_outstanding{};

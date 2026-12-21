@@ -700,6 +700,12 @@
 				<div class="checkbox-tick"></div>
 			</div>
 		</div>
+		<div class="option-row option-checkbox-row" data-event-click="option_toggle_show_ping_counter">
+			<span class="option-row-label">{{show_ping_counter_label}}</span>
+			<div class="checkbox-box" data-class-checked="show_ping_counter">
+				<div class="checkbox-tick"></div>
+			</div>
+		</div>
 		<div class="option-row option-checkbox-row" data-event-click="option_toggle_show_debug_info">
 			<span class="option-row-label">{{show_debug_info_label}}</span>
 			<div class="checkbox-box" data-class-checked="show_debug_info">

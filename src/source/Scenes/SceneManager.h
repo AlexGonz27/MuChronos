@@ -162,6 +162,8 @@ void SetShowDebugInfo(bool enabled);
 bool GetShowDebugInfo();
 void SetShowFpsCounter(bool enabled);
 bool GetShowFpsCounter();
+void SetShowPingCounter(bool enabled);
+bool GetShowPingCounter();
 void ResetFrameStats();
 
 // SDL GPU frame counters and per-pass CPU timings. Console-toggled via `$glstats on/off`.

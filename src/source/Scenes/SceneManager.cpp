@@ -124,6 +124,7 @@ static bool g_bShowDebugInfo =
 #endif
 
 static bool g_bShowFpsCounter = false;
+static bool g_bShowPingCounter = false;
 
 void SetShowDebugInfo(bool enabled)
 {
@@ -149,6 +150,17 @@ void SetShowFpsCounter(bool enabled)
 bool GetShowFpsCounter()
 {
     return g_bShowFpsCounter;
+}
+
+void SetShowPingCounter(bool enabled)
+{
+    g_bShowPingCounter = enabled;
+    Network::Ping().SetContinuous(enabled, Network::RoundTripMeter::Clock::now());
+}
+
+bool GetShowPingCounter()
+{
+    return g_bShowPingCounter;
 }
 
 // The overlay has its own flag: a benchmark run counts without drawing it into its own frames.
@@ -789,6 +801,13 @@ static void UpdateDiagnostics()
     summary.details = g_bShowDebugInfo;
     summary.counters = g_bShowGLStatsOverlay;
     summary.fpsOnly = g_bShowFpsCounter;
+    summary.showPing = g_bShowPingCounter;
+    if (g_bShowPingCounter)
+    {
+        const auto reading = Network::Ping().Read(Network::RoundTripMeter::Clock::now());
+        summary.pingReady = reading.milliseconds.has_value();
+        summary.pingMs = reading.milliseconds.value_or(0);
+    }
     // Presented frames, not loop turns; FPS_AVG until the renderer has a full second of them.
     const double presentedFps = Render::FrameStatsOfRenderer().Rate();
     summary.fps = presentedFps > 0.0 ? presentedFps : FPS_AVG;

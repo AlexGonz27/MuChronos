@@ -30,6 +30,11 @@
                 <div class="info-line" data-for="line : info">{{line}}</div>
             </div>
         </div>
+        <div id="ping-summary" class="section fps-only" data-if="show_ping" data-class-fps-only="!details">
+            <div class="section-back"></div>
+            <div class="title" data-if="ping_ready">Ping {{ping_ms}} ms</div>
+            <div class="title" data-if="!ping_ready">Ping ...</div>
+        </div>
         <div id="counters" class="section" data-if="counters">
             <div class="section-back"></div>
             <div class="title">SDL GPU: {{driver}}</div>

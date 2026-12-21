@@ -45,6 +45,9 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("details", &model.details);
     constructor.Bind("counters", &model.counters);
     constructor.Bind("fps_only", &model.fpsOnly);
+    constructor.Bind("show_ping", &model.showPing);
+    constructor.Bind("ping_ready", &model.pingReady);
+    constructor.Bind("ping_ms", &model.pingMs);
     constructor.Bind("fps", &model.fps);
     constructor.Bind("average_fps", &model.averageFps);
     constructor.Bind("low_fps", &model.lowFps);
@@ -180,6 +183,8 @@ void UpdateSummary(DiagnosticsModel& model, const FrameSummary& summary)
     model.cpu = summary.cpu;
     model.cpuAvailable = summary.cpu >= 0;
     model.vsync = summary.vsync;
+    model.pingReady = summary.pingReady;
+    model.pingMs = summary.pingMs;
     // Each bar is the slowest frame of its group, so a spike still shows with a fifth of the bars. The
     // bar count never changes: a shrinking array leaves RmlUi evaluating the bars it is about to remove.
     const size_t samples = summary.history.size();
@@ -199,7 +204,7 @@ void Initialize()
 
 void Update(const FrameSummary& summary)
 {
-    const bool shown = summary.details || summary.counters || summary.fpsOnly;
+    const bool shown = summary.details || summary.counters || summary.fpsOnly || summary.showPing;
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
         return;
@@ -207,10 +212,11 @@ void Update(const FrameSummary& summary)
         return;
     auto& model = g_view->GetModel();
     const bool changed = model.details != summary.details || model.counters != summary.counters ||
-                         model.fpsOnly != summary.fpsOnly;
+                         model.fpsOnly != summary.fpsOnly || model.showPing != summary.showPing;
     model.details = summary.details;
     model.counters = summary.counters;
     model.fpsOnly = summary.fpsOnly;
+    model.showPing = summary.showPing;
     UI::RmlBridge::SyncDocumentVisibilityInFront(g_view->Document(), shown);
     const auto now = std::chrono::steady_clock::now();
     if (shown && (changed || now >= g_nextRefresh))
@@ -220,7 +226,7 @@ void Update(const FrameSummary& summary)
         if (summary.counters)
             UpdateCounters(model);
         static constexpr const char* Fields[] = {
-            "details", "counters", "fps_only", "fps", "average_fps", "low_fps", "slowest_fps", "frame_ms", "cpu", "vsync",
+            "details", "counters", "fps_only", "show_ping", "ping_ready", "ping_ms", "fps", "average_fps", "low_fps", "slowest_fps", "frame_ms", "cpu", "vsync",
             "driver", "ui_update", "ui_render", "rml_update", "rml_render", "renderer_begin", "renderer_end",
             "submit", "end_offscreen", "end_stage", "end_replay", "end_post_ui", "requested", "submitted",
             "commands", "frame_vertex_kb", "textures_uploaded", "glyphs_uploaded", "pipeline_binds",

@@ -256,6 +256,7 @@ namespace mu::ui::window
         // Interface/UI tab -- Show FPS Counter/Show Debug Info stay ephemeral (SceneManager.h
         // globals, no GameConfig persistence), matching $fpscounter/$details today.
         void RmlToggleShowFpsCounter();
+        void RmlToggleShowPingCounter();
         void RmlToggleShowDebugInfo();
         void RmlThemeChanged(int index);
         void RmlUIScaleChanged(int index);
@@ -498,6 +499,8 @@ namespace mu::ui::window
             // Interface/UI tab.
             bool showFpsCounter = false;
             Rml::String showFpsCounterLabel;
+            bool showPingCounter = false;
+            Rml::String showPingCounterLabel;
             bool showDebugInfo = false;
             Rml::String showDebugInfoLabel;
             std::vector<Rml::String> themeLabels;

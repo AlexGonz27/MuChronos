@@ -11,9 +11,22 @@ void RoundTripMeter::Show(Clock::time_point now)
     m_latest.reset();
 }
 
+void RoundTripMeter::SetContinuous(bool enabled, Clock::time_point now)
+{
+    if (m_continuous == enabled)
+        return;
+    m_continuous = enabled;
+    if (enabled)
+    {
+        m_shownSince = now;
+        m_nextRequest = now;
+        m_outstanding = {};
+    }
+}
+
 std::optional<uint32_t> RoundTripMeter::NextRequest(Clock::time_point now)
 {
-    if (now >= m_shownUntil || now < m_nextRequest)
+    if ((!m_continuous && now >= m_shownUntil) || now < m_nextRequest)
     {
         return std::nullopt;
     }
@@ -47,7 +60,7 @@ RoundTripMeter::Reading RoundTripMeter::Read(Clock::time_point now) const
         reading.milliseconds =
             static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(*m_latest).count());
     }
-    else
+    else if (m_continuous || reading.shown)
     {
         reading.unanswered = now - m_shownSince >= AnswerTimeout;
     }

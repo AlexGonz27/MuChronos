@@ -20,6 +20,9 @@ struct DiagnosticsModel
     bool details = false;
     bool counters = false;
     bool fpsOnly = false;
+    bool showPing = false;
+    bool pingReady = false;
+    int pingMs = 0;
     double fps = 0;
     double averageFps = 0;
     double lowFps = 0;

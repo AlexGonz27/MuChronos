@@ -626,6 +626,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     // Interface/UI tab.
     c.Bind("show_fps_counter", &model.showFpsCounter);
     c.Bind("show_fps_counter_label", &model.showFpsCounterLabel);
+    c.Bind("show_ping_counter", &model.showPingCounter);
+    c.Bind("show_ping_counter_label", &model.showPingCounterLabel);
     c.Bind("show_debug_info", &model.showDebugInfo);
     c.Bind("show_debug_info_label", &model.showDebugInfoLabel);
     c.Bind("theme_labels", &model.themeLabels);
@@ -760,6 +762,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
 
     c.BindEventCallback("option_toggle_show_fps_counter",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleShowFpsCounter(); });
+    c.BindEventCallback("option_toggle_show_ping_counter",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleShowPingCounter(); });
     c.BindEventCallback("option_toggle_show_debug_info",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleShowDebugInfo(); });
 
@@ -1661,6 +1665,11 @@ void mu::ui::window::COptionWindow::RmlToggleShowFpsCounter()
     SetShowFpsCounter(!GetShowFpsCounter());
 }
 
+void mu::ui::window::COptionWindow::RmlToggleShowPingCounter()
+{
+    SetShowPingCounter(!GetShowPingCounter());
+}
+
 void mu::ui::window::COptionWindow::RmlToggleShowDebugInfo()
 {
     SetShowDebugInfo(!GetShowDebugInfo());
@@ -2292,6 +2301,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.sharpnessRowLabel, "sharpness_row_label", I18N::Game::Sharpness);
     SyncLabel(model.sharpnessTooltip, "sharpness_tooltip", I18N::Game::SharpnessTooltip);
     SyncLabel(model.showFpsCounterLabel, "show_fps_counter_label", I18N::Game::ShowFPSCounter);
+    SyncLabel(model.showPingCounterLabel, "show_ping_counter_label", L"Mostrar Ping");
     SyncLabel(model.showDebugInfoLabel, "show_debug_info_label", I18N::Game::ShowDebugInfo);
     SyncLabel(model.themeRowLabel, "theme_row_label", I18N::Game::UITheme);
     SyncLabel(model.uiScaleRowLabel, "ui_scale_row_label", I18N::Game::UIScale);
@@ -2456,8 +2466,10 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncRenderOptionModel(model);
 
     const bool showFpsCounter = GetShowFpsCounter();
+    const bool showPingCounter = GetShowPingCounter();
     const bool showDebugInfo = GetShowDebugInfo();
     if (model.showFpsCounter != showFpsCounter) { model.showFpsCounter = showFpsCounter; m_RmlView.MarkDirty("show_fps_counter"); }
+    if (model.showPingCounter != showPingCounter) { model.showPingCounter = showPingCounter; m_RmlView.MarkDirty("show_ping_counter"); }
     if (model.showDebugInfo != showDebugInfo) { model.showDebugInfo = showDebugInfo; m_RmlView.MarkDirty("show_debug_info"); }
 
     m_iThemeIndex = FindCurrentThemeIndex();
